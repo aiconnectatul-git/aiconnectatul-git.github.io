@@ -1,6 +1,17 @@
 // Add new tools here. Paths are relative to the website root; "#id" deep-links into a tool inside a suite page.
 const T=(name,description,path,tags=[])=>({name,description,path,tags});
 window.TOOL_CATALOG = [
+  { id:"apps", name:"My Apps", description:"Apps I've built — live and free to try", icon:"★", subcategories:[
+    { name:"Web apps", tools:[
+      T("Swipeflix","One movie or show pick at a time","https://swipeflix.stackline.space/",["movies","shows","netflix","watch","recommendation"]),
+      T("Tickey","Tasks and notes synced to Google","https://tickey.stackline.space/",["tasks","todo","notes","reminders"]),
+      T("ScrollPop","Your news feed, one scroll at a time","https://scrollpop.stackline.space/",["news","feed","ai","india"]),
+      T("StreakFit","Gym check-ins and today's workout plan","https://streakfit.stackline.space/",["gym","fitness","workout","streak"])]}
+  ]},
+  { id:"games", name:"Games", description:"Quick play, no sign-up", icon:"◉", subcategories:[
+    { name:"Fidget", tools:[
+      T("Tactile Fidget Toy","12 tactile mini-games: pool, bubble wrap, Newton's cradle and more","apps/games/fidget/index.html",["game","fidget","toy","bubble wrap","pool","simon","pong","relax","stress"])]}
+  ]},
   { id:"home", name:"Home", description:"Everyday helpers for the household", icon:"⌂", subcategories:[
     { name:"Household", tools:[
       T("Grocery List Wizard","Build a categorised Indian grocery list","apps/daily/grocery-list/index.html",["grocery","shopping","ration","list","kirana"]),

@@ -1,0 +1,3639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tactile Circular Fidget Toy</title>
+  <style>
+    /* ==========================================================================
+       RESET & BASE LAYOUT (100% OFFLINE, NO EXTERNAL FONTS OR CDNS)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none; /* Prevents pull-to-refresh, pinch-zoom, and page scrolling */
+      background: radial-gradient(circle at 50% 42%, #1d2026 0%, #0e1013 75%, #07080a 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 14px) 12px env(safe-area-inset-bottom, 18px) 12px;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION PILL BAR & HEADER CONTROLS
+       ========================================================================== */
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .header-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff5722;
+      box-shadow: 0 0 8px #ff5722;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e5e7eb;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .icon-btn.active {
+      border-color: rgba(255, 87, 34, 0.55);
+      color: #ff8a65;
+    }
+
+    /* Game Switcher Pill Bar */
+    .pill-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background: rgba(15, 17, 21, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      padding: 4px 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+    }
+
+    .pill-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      flex: 0 0 auto;
+      border: none;
+      background: transparent;
+      color: #8b949e;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(145deg, #2d323c, #1f232b);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* ==========================================================================
+       METALLIC CIRCULAR HARDWARE PUCK & BEZEL
+       ========================================================================== */
+    .device-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .puck-wrapper {
+      position: relative;
+      /* Responsive square sizing fitting both portrait & landscape mobile screens */
+      width: min(84vw, 60vh, 360px);
+      height: min(84vw, 60vh, 360px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Physical Side Hardware Button (Top-Right at ~45 deg like the video) */
+    .hardware-btn {
+      position: absolute;
+      top: 8.5%;
+      right: 8.5%;
+      width: 46px;
+      height: 22px;
+      transform: rotate(45deg);
+      transform-origin: center;
+      background: linear-gradient(180deg, #e2e6ec 0%, #9aa1ac 48%, #676e79 100%);
+      border-radius: 7px 7px 3px 3px;
+      border: 1px solid #484d56;
+      box-shadow:
+        0 -3px 6px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      z-index: 1;
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hardware-btn:active,
+    .hardware-btn.pressed {
+      transform: rotate(45deg) translateY(3.5px);
+    }
+
+    /* Outer Machined Aluminum Bezel */
+    .metallic-bezel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 5.8%;
+      background:
+        conic-gradient(
+          from 215deg,
+          #cfd5dd 0deg,
+          #8f96a2 45deg,
+          #eef1f5 95deg,
+          #7a818d 155deg,
+          #b8bfc9 215deg,
+          #666d78 275deg,
+          #dfe4ec 325deg,
+          #cfd5dd 360deg
+        );
+      box-shadow:
+        0 26px 55px rgba(0, 0, 0, 0.82),
+        0 8px 18px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 255, 255, 0.8),
+        inset 0 -3px 6px rgba(20, 24, 30, 0.7);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Inner Chamfer Ring */
+    .inner-chamfer {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 2.2%;
+      background: linear-gradient(145deg, #272b33, #525864);
+      box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.85),
+        0 1px 1px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Circular OLED Screen Viewport */
+    .oled-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #090a0d;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 18px rgba(0, 0, 0, 0.95),
+        0 0 0 1.5px #050608;
+      isolation: isolate;
+    }
+
+    canvas#fidgetCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      touch-action: none;
+    }
+
+    /* Subtle Glass Specular Reflection Overlay (Disabled during Glass Shatter so shards look crisp) */
+    .glass-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 30% 22%,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.02) 34%,
+        transparent 62%
+      );
+      z-index: 5;
+      transition: opacity 0.25s ease;
+    }
+
+    /* ==========================================================================
+       BOTTOM CONTEXTUAL ACTION & INSTRUCTION BAR
+       ========================================================================== */
+    .bottom-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .context-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 36px;
+    }
+
+    .action-pill {
+      background: linear-gradient(180deg, #282d37 0%, #1b1e25 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f3f4f6;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .action-pill:active {
+      transform: scale(0.94);
+    }
+
+    .action-pill.primary {
+      background: linear-gradient(180deg, #ff6d3f 0%, #e64a19 100%);
+      border-color: rgba(255, 180, 150, 0.4);
+      color: #fff;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: #8b949e;
+      text-align: center;
+      line-height: 1.35;
+      max-width: 320px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION & AUDIO BAR -->
+  <header class="top-bar">
+    <div class="header-row">
+      <div class="brand-title">
+        <span class="status-dot"></span>
+        <span>PUCK // FIDGET OS</span>
+      </div>
+      <div class="audio-controls">
+        <button id="btnAudio" class="icon-btn active" aria-label="Toggle Sound">
+          <span id="audioIcon">🔊</span>
+          <span id="audioLabel">SFX On</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="pill-bar" role="tablist" aria-label="Mini-game selector">
+      <button class="pill-btn active" data-game="0" role="tab" aria-selected="true">Pool</button>
+      <button class="pill-btn" data-game="1" role="tab" aria-selected="false">Dino</button>
+      <button class="pill-btn" data-game="2" role="tab" aria-selected="false">Zipper</button>
+      <button class="pill-btn" data-game="3" role="tab" aria-selected="false">Glass</button>
+      <button class="pill-btn" data-game="4" role="tab" aria-selected="false">Maze</button>
+      <button class="pill-btn" data-game="5" role="tab" aria-selected="false">Safe</button>
+      <button class="pill-btn" data-game="6" role="tab" aria-selected="false">Bubbles</button>
+      <button class="pill-btn" data-game="7" role="tab" aria-selected="false">Cradle</button>
+      <button class="pill-btn" data-game="8" role="tab" aria-selected="false">Ferrofluid</button>
+      <button class="pill-btn" data-game="9" role="tab" aria-selected="false">Simon</button>
+      <button class="pill-btn" data-game="10" role="tab" aria-selected="false">Switches</button>
+      <button class="pill-btn" data-game="11" role="tab" aria-selected="false">Orbit Pong</button>
+    </nav>
+  </header>
+
+  <!-- CENTER HARDWARE DEVICE -->
+  <main class="device-stage">
+    <div class="puck-wrapper">
+      <!-- Physical Tactile Side Button (Switches Modes / Resets) -->
+      <button id="hardwareBtn" class="hardware-btn" title="Physical Mode Button" aria-label="Switch Mode"></button>
+
+      <div class="metallic-bezel">
+        <div class="inner-chamfer">
+          <div class="oled-screen" id="oledScreen">
+            <canvas id="fidgetCanvas"></canvas>
+            <div class="glass-sheen" id="glassSheen"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOTTOM CONTEXTUAL CONTROLS & HINT -->
+  <footer class="bottom-bar">
+    <div class="context-actions" id="contextActions"></div>
+    <p class="hint-text" id="hintText">Drag from the orange cue ball to aim and release to break.</p>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * TACTILE CIRCULAR FIDGET TOY - COMPLETE OFFLINE ENGINE
+     * Includes:
+     * 1. Procedural Web Audio API Synthesizer (Clicks, Clacks, Pops, Zipper, Cracks, Chimes)
+     * 2. Haptic Feedback Controller (navigator.vibrate)
+     * 3. 5 Distinct Physics & Tactile Mini-Games rendered on a high-DPI circular Canvas
+     * ============================================================================
+     */
+    (() => {
+      'use strict';
+
+      // --------------------------------------------------------------------------
+      // 1. PROCEDURAL SOUND & HAPTICS ENGINE (ZERO EXTERNAL ASSETS)
+      // --------------------------------------------------------------------------
+      class TactileAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.noiseBuffer = null;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+              this._createNoiseBuffer();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        _createNoiseBuffer() {
+          if (!this.ctx) return;
+          const length = this.ctx.sampleRate * 1.0;
+          const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          this.noiseBuffer = buffer;
+        }
+
+        haptic(pattern) {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            try {
+              navigator.vibrate(pattern);
+            } catch (e) {}
+          }
+        }
+
+        // Crisp physical hardware button click
+        playHardwareClick() {
+          this.haptic(14);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(950, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.032);
+
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.036);
+        }
+
+        // Billiard ball-to-ball clack scaled by collision speed
+        playBallClack(intensity = 0.7) {
+          const vol = Math.min(1, Math.max(0.06, intensity));
+          if (vol > 0.25) this.haptic(Math.round(vol * 12));
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc2.type = 'triangle';
+          const baseFreq = 1450 + Math.random() * 260;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.028);
+
+          osc2.frequency.setValueAtTime(baseFreq * 1.85, now);
+          osc2.frequency.exponentialRampToValueAtTime(600, now + 0.018);
+
+          gain.gain.setValueAtTime(vol * 0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+          osc.connect(gain);
+          osc2.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.032);
+          osc2.stop(now + 0.032);
+        }
+
+        // Soft rubber cushion bounce
+        playWallThud(intensity = 0.5) {
+          const vol = Math.min(0.8, Math.max(0.05, intensity));
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.045);
+
+          gain.gain.setValueAtTime(vol * 0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+
+        // Celebratory pocket sink pop
+        playPocketPop() {
+          this.haptic([15, 25, 20]);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+
+        // Dino jump boing
+        playJump() {
+          this.haptic(10);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.11);
+
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+
+        // Dino score point blip
+        playScorePoint() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1174.66, now + 0.045);
+
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+
+        // Dino crash buzz
+        playCrash() {
+          this.haptic([40, 30, 60]);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(55, now + 0.24);
+
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        }
+
+        // Crisp metallic zipper tooth tick
+        playZipperTooth(zippingUp = true, speedRatio = 0.5) {
+          this.haptic(6);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx || !this.noiseBuffer) return;
+
+          const now = this.ctx.currentTime;
+
+          // Filtered noise burst for metallic scrape
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          const pitchBase = zippingUp ? 3400 : 2800;
+          filter.frequency.setValueAtTime(pitchBase + speedRatio * 1200 + (Math.random() * 300 - 150), now);
+          filter.Q.setValueAtTime(6.5, now);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          noise.start(now);
+          noise.stop(now + 0.02);
+        }
+
+        // Sharp glass fracture crack & shard tinkle
+        playGlassCrack(shatter = false) {
+          this.haptic(shatter ? [25, 20, 35] : 18);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx || !this.noiseBuffer) return;
+
+          const now = this.ctx.currentTime;
+
+          // High-passed crisp noise crack
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(shatter ? 1800 : 2600, now);
+
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(shatter ? 0.42 : 0.3, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + (shatter ? 0.18 : 0.08));
+
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.ctx.destination);
+          noise.start(now);
+          noise.stop(now + (shatter ? 0.19 : 0.09));
+
+          // Crystalline harmonic pings
+          const count = shatter ? 4 : 2;
+          for (let i = 0; i < count; i++) {
+            const osc = this.ctx.createOscillator();
+            const oGain = this.ctx.createGain();
+            const delay = i * 0.018;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(2400 + Math.random() * 2600, now + delay);
+            oGain.gain.setValueAtTime(0.12, now + delay);
+            oGain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.07);
+            osc.connect(oGain);
+            oGain.connect(this.ctx.destination);
+            osc.start(now + delay);
+            osc.stop(now + delay + 0.075);
+          }
+        }
+
+        // Celebratory harmonic chime when solving concentric maze
+        playMazeChime() {
+          this.haptic([18, 35, 25, 45, 35]);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+          const now = this.ctx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const start = now + idx * 0.065;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.18, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.44);
+          });
+        }
+
+        // Rotary safe ratchet click & target unlock clunk
+        playRatchetTick(isTarget = false) {
+          this.haptic(isTarget ? [16, 20, 22] : 5);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = isTarget ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(isTarget ? 620 : 1900, now);
+          osc.frequency.exponentialRampToValueAtTime(isTarget ? 140 : 480, now + (isTarget ? 0.07 : 0.016));
+
+          gain.gain.setValueAtTime(isTarget ? 0.35 : 0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (isTarget ? 0.075 : 0.018));
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + (isTarget ? 0.08 : 0.02));
+        }
+
+        // Silicone bubble wrap pop
+        playBubblePop(pitchShift = 0) {
+          this.haptic(11);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const base = 360 + pitchShift * 140 + (Math.random() * 60 - 30);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 2.35, now + 0.045);
+
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        }
+
+        // Harmonic tone for Simon / Orbit Pong combos
+        playTone(freq, duration = 0.25, type = 'sine', volume = 0.2) {
+          this.haptic(10);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        // Heavy mechanical toggle / Cherry MX switch snap
+        playSwitchSnap(high = true) {
+          this.haptic(15);
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(high ? 1350 : 880, now);
+          osc.frequency.exponentialRampToValueAtTime(high ? 320 : 210, now + 0.024);
+
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.026);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        }
+      }
+
+      const sfx = new TactileAudio();
+
+      // --------------------------------------------------------------------------
+      // 2. CANVAS & VIEWPORT COORDINATE SYSTEM
+      // --------------------------------------------------------------------------
+      const canvas = document.getElementById('fidgetCanvas');
+      const ctx = canvas.getContext('2d');
+      const glassSheen = document.getElementById('glassSheen');
+      const contextActions = document.getElementById('contextActions');
+      const hintText = document.getElementById('hintText');
+
+      // Logical normalized radius = 200 units (center at 0, 0). Scales cleanly to any DPR/size.
+      const LOGICAL_R = 200;
+      let canvasSize = 300;
+      let dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvasSize = Math.max(100, Math.floor(rect.width));
+        dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = canvasSize * dpr;
+        canvas.height = canvasSize * dpr;
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Convert clientX/clientY into logical circle coordinates [-200, 200]
+      function getLogicalPos(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+        return {
+          x: nx * LOGICAL_R,
+          y: ny * LOGICAL_R
+        };
+      }
+
+      // --------------------------------------------------------------------------
+      // 3. MINI-GAME 1: CIRCULAR BILLIARDS / POOL
+      // --------------------------------------------------------------------------
+      class CircularPoolGame {
+        constructor() {
+          this.tableR = 186;
+          this.pocketDist = 152;
+          this.pocketR = 15.5;
+          this.ballR = 8.4;
+          this.balls = [];
+          this.pockets = [];
+          this.aiming = false;
+          this.aimStart = { x: 0, y: 0 };
+          this.aimCurrent = { x: 0, y: 0 };
+          this.particles = [];
+          this.reset();
+        }
+
+        reset() {
+          this.balls = [];
+          this.pockets = [];
+          this.particles = [];
+          this.aiming = false;
+
+          // 6 pockets evenly distributed at 60-degree intervals (matching video)
+          for (let i = 0; i < 6; i++) {
+            const angle = (i * Math.PI) / 3;
+            this.pockets.push({
+              x: Math.cos(angle) * this.pocketDist,
+              y: Math.sin(angle) * this.pocketDist,
+              r: this.pocketR
+            });
+          }
+
+          // Triangular rack of 10 white object balls in upper center (pointing down)
+          const rows = [4, 3, 2, 1];
+          const spacingX = this.ballR * 2.08;
+          const spacingY = this.ballR * 1.82;
+          const startY = -88;
+
+          rows.forEach((count, rowIdx) => {
+            const rowWidth = (count - 1) * spacingX;
+            const y = startY + rowIdx * spacingY;
+            for (let col = 0; col < count; col++) {
+              const x = -rowWidth / 2 + col * spacingX;
+              this.balls.push({
+                x,
+                y,
+                vx: 0,
+                vy: 0,
+                r: this.ballR,
+                isCue: false,
+                sunk: false,
+                sinkScale: 1
+              });
+            }
+          });
+
+          // Vibrant orange cue ball at bottom center
+          this.cueBall = {
+            x: 0,
+            y: 86,
+            vx: 0,
+            vy: 0,
+            r: this.ballR * 1.04,
+            isCue: true,
+            sunk: false,
+            sinkScale: 1
+          };
+          this.balls.push(this.cueBall);
+        }
+
+        isMoving() {
+          return this.balls.some(b => !b.sunk && (Math.hypot(b.vx, b.vy) > 4));
+        }
+
+        onPointerDown(pos) {
+          if (this.cueBall.sunk) {
+            this.respawnCueBall();
+            return;
+          }
+          // Allow dragging anywhere near cue ball (generous touch radius for mobile thumbs)
+          const dist = Math.hypot(pos.x - this.cueBall.x, pos.y - this.cueBall.y);
+          if (dist <= 65 && !this.isMoving()) {
+            this.aiming = true;
+            this.aimStart = { x: this.cueBall.x, y: this.cueBall.y };
+            this.aimCurrent = { x: pos.x, y: pos.y };
+            sfx.haptic(8);
+          }
+        }
+
+        onPointerMove(pos) {
+          if (!this.aiming) return;
+          this.aimCurrent = { x: pos.x, y: pos.y };
+        }
+
+        onPointerUp() {
+          if (!this.aiming) return;
+          this.aiming = false;
+          const dx = this.aimStart.x - this.aimCurrent.x;
+          const dy = this.aimStart.y - this.aimCurrent.y;
+          const pullDist = Math.hypot(dx, dy);
+
+          if (pullDist > 10) {
+            const clamped = Math.min(pullDist, 125);
+            const power = (clamped / 125) * 680;
+            const angle = Math.atan2(dy, dx);
+            this.cueBall.vx = Math.cos(angle) * power;
+            this.cueBall.vy = Math.sin(angle) * power;
+            sfx.playBallClack(Math.min(1, clamped / 90));
+          }
+        }
+
+        respawnCueBall() {
+          this.cueBall.sunk = false;
+          this.cueBall.sinkScale = 1;
+          this.cueBall.vx = 0;
+          this.cueBall.vy = 0;
+          this.cueBall.x = 0;
+          this.cueBall.y = 86;
+
+          // Ensure no overlap on respawn
+          for (const b of this.balls) {
+            if (b !== this.cueBall && !b.sunk) {
+              if (Math.hypot(b.x - this.cueBall.x, b.y - this.cueBall.y) < b.r + this.cueBall.r + 4) {
+                this.cueBall.y = 0;
+              }
+            }
+          }
+        }
+
+        update(dt) {
+          const subSteps = 4;
+          const subDt = dt / subSteps;
+
+          for (let step = 0; step < subSteps; step++) {
+            // Move & friction
+            for (const b of this.balls) {
+              if (b.sunk) {
+                if (b.sinkScale > 0) b.sinkScale = Math.max(0, b.sinkScale - subDt * 5);
+                continue;
+              }
+
+              b.x += b.vx * subDt;
+              b.y += b.vy * subDt;
+
+              // Smooth felt rolling resistance
+              const damping = Math.pow(0.24, subDt);
+              b.vx *= damping;
+              b.vy *= damping;
+
+              if (Math.hypot(b.vx, b.vy) < 2.2) {
+                b.vx = 0;
+                b.vy = 0;
+              }
+
+              // Circular cushion bounce
+              const distFromCenter = Math.hypot(b.x, b.y);
+              const maxDist = this.tableR - b.r;
+              if (distFromCenter > maxDist) {
+                const nx = b.x / distFromCenter;
+                const ny = b.y / distFromCenter;
+                b.x = nx * maxDist;
+                b.y = ny * maxDist;
+
+                const vn = b.vx * nx + b.vy * ny;
+                if (vn > 0) {
+                  const restitution = 0.84;
+                  b.vx -= (1 + restitution) * vn * nx;
+                  b.vy -= (1 + restitution) * vn * ny;
+                  if (step === 0 && vn > 45) {
+                    sfx.playWallThud(Math.min(1, vn / 450));
+                  }
+                }
+              }
+
+              // Check pocket sinking
+              for (const p of this.pockets) {
+                const pDist = Math.hypot(b.x - p.x, b.y - p.y);
+                if (pDist < p.r * 0.92) {
+                  b.sunk = true;
+                  b.vx = 0;
+                  b.vy = 0;
+                  b.x = p.x;
+                  b.y = p.y;
+                  sfx.playPocketPop();
+                  this._spawnPocketRing(p.x, p.y, b.isCue ? '#ff5722' : '#ffffff');
+
+                  if (b.isCue) {
+                    setTimeout(() => this.respawnCueBall(), 550);
+                  } else {
+                    const remaining = this.balls.filter(ball => !ball.isCue && !ball.sunk).length;
+                    if (remaining === 0) {
+                      setTimeout(() => this.reset(), 900);
+                    }
+                  }
+                  break;
+                }
+              }
+            }
+
+            // Elastic ball-to-ball collisions
+            for (let i = 0; i < this.balls.length; i++) {
+              const a = this.balls[i];
+              if (a.sunk) continue;
+              for (let j = i + 1; j < this.balls.length; j++) {
+                const b = this.balls[j];
+                if (b.sunk) continue;
+
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const dist = Math.hypot(dx, dy);
+                const minDist = a.r + b.r;
+
+                if (dist > 0 && dist < minDist) {
+                  const nx = dx / dist;
+                  const ny = dy / dist;
+
+                  // Separate overlapping balls
+                  const overlap = (minDist - dist) * 0.5;
+                  a.x -= nx * overlap;
+                  a.y -= ny * overlap;
+                  b.x += nx * overlap;
+                  b.y += ny * overlap;
+
+                  // Relative velocity along normal
+                  const rvx = b.vx - a.vx;
+                  const rvy = b.vy - a.vy;
+                  const velAlongNormal = rvx * nx + rvy * ny;
+
+                  if (velAlongNormal < 0) {
+                    const restitution = 0.94;
+                    const impulse = -(1 + restitution) * velAlongNormal * 0.5;
+                    a.vx -= impulse * nx;
+                    a.vy -= impulse * ny;
+                    b.vx += impulse * nx;
+                    b.vy += impulse * ny;
+
+                    const impactSpeed = Math.abs(velAlongNormal);
+                    if (impactSpeed > 18) {
+                      sfx.playBallClack(Math.min(1, impactSpeed / 420));
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // Update particles
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.r += dt * 42;
+            p.alpha -= dt * 2.2;
+            if (p.alpha <= 0) this.particles.splice(i, 1);
+          }
+        }
+
+        _spawnPocketRing(x, y, color) {
+          this.particles.push({ x, y, r: 12, color, alpha: 0.9 });
+        }
+
+        draw(ctx) {
+          // Dark slate circular table surface
+          const bgGrad = ctx.createRadialGradient(0, -30, 10, 0, 0, LOGICAL_R);
+          bgGrad.addColorStop(0, '#191b20');
+          bgGrad.addColorStop(1, '#0b0c0f');
+          ctx.fillStyle = bgGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle cushion ring boundary
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.tableR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Subtle center rack spot & guideline
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, 44, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Draw 6 pockets
+          for (const p of this.pockets) {
+            ctx.fillStyle = '#050507';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Pocket celebration rings
+          for (const pt of this.particles) {
+            ctx.save();
+            ctx.strokeStyle = pt.color;
+            ctx.globalAlpha = Math.max(0, pt.alpha);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Aiming sightline & power cue indicator
+          if (this.aiming && !this.cueBall.sunk) {
+            const dx = this.cueBall.x - this.aimCurrent.x;
+            const dy = this.cueBall.y - this.aimCurrent.y;
+            const pullDist = Math.hypot(dx, dy);
+
+            if (pullDist > 6) {
+              const clamped = Math.min(pullDist, 125);
+              const powerRatio = clamped / 125;
+              const angle = Math.atan2(dy, dx);
+              const aimLen = 45 + powerRatio * 150;
+
+              // Dotted trajectory line forward
+              ctx.save();
+              ctx.strokeStyle = `rgba(255, 255, 255, ${0.35 + powerRatio * 0.5})`;
+              ctx.lineWidth = 2;
+              ctx.setLineDash([4, 5]);
+              ctx.beginPath();
+              ctx.moveTo(this.cueBall.x, this.cueBall.y);
+              ctx.lineTo(
+                this.cueBall.x + Math.cos(angle) * aimLen,
+                this.cueBall.y + Math.sin(angle) * aimLen
+              );
+              ctx.stroke();
+              ctx.restore();
+
+              // Pull-back tension line & power ring around cue ball
+              ctx.strokeStyle = powerRatio > 0.75 ? '#ff5722' : '#ff9800';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.arc(this.cueBall.x, this.cueBall.y, this.cueBall.r + 4 + powerRatio * 5, 0, Math.PI * 2);
+              ctx.stroke();
+
+              // Cue stick visual behind ball
+              const stickStart = this.cueBall.r + 8 + clamped * 0.35;
+              const stickEnd = stickStart + 55;
+              ctx.strokeStyle = 'rgba(255, 138, 101, 0.85)';
+              ctx.lineWidth = 3.5;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(
+                this.cueBall.x - Math.cos(angle) * stickStart,
+                this.cueBall.y - Math.sin(angle) * stickStart
+              );
+              ctx.lineTo(
+                this.cueBall.x - Math.cos(angle) * stickEnd,
+                this.cueBall.y - Math.sin(angle) * stickEnd
+              );
+              ctx.stroke();
+            }
+          }
+
+          // Draw balls
+          for (const b of this.balls) {
+            if (b.sunk && b.sinkScale <= 0.02) continue;
+            const r = b.r * (b.sunk ? b.sinkScale : 1);
+
+            // Drop shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.beginPath();
+            ctx.arc(b.x + 1.5, b.y + 2.5, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ball body
+            const grad = ctx.createRadialGradient(
+              b.x - r * 0.32,
+              b.y - r * 0.32,
+              r * 0.1,
+              b.x,
+              b.y,
+              r
+            );
+            if (b.isCue) {
+              grad.addColorStop(0, '#ff8a50');
+              grad.addColorStop(0.55, '#ff5722');
+              grad.addColorStop(1, '#bf360c');
+            } else {
+              grad.addColorStop(0, '#ffffff');
+              grad.addColorStop(0.7, '#e5e7eb');
+              grad.addColorStop(1, '#9ca3af');
+            }
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 4. MINI-GAME 2: ORBIT DINO RUNNER
+      // --------------------------------------------------------------------------
+      class OrbitDinoGame {
+        constructor() {
+          this.planetR = 88;
+          this.reset();
+        }
+
+        reset() {
+          // Dino sits at top (-PI/2) and world rotates counter-clockwise so Dino runs clockwise
+          this.dinoAngle = -Math.PI / 2;
+          this.jumpHeight = 0;
+          this.jumpVel = 0;
+          this.gravity = 760;
+          this.jumpPower = 305;
+          this.angularSpeed = 1.65; // radians per second
+          this.score = 0;
+          this.gameOver = false;
+          this.runTimer = 0;
+          this.worldRotation = 0;
+
+          // Spawn evenly spaced cacti around the lower/right arc initially
+          this.obstacles = [
+            { angle: 0.35, height: 18, width: 10, passed: false },
+            { angle: 2.35, height: 22, width: 12, passed: false },
+            { angle: 4.15, height: 17, width: 10, passed: false }
+          ];
+        }
+
+        onPointerDown() {
+          if (this.gameOver) {
+            sfx.playHardwareClick();
+            this.reset();
+            return;
+          }
+          if (this.jumpHeight <= 1) {
+            this.jumpVel = this.jumpPower;
+            sfx.playJump();
+          }
+        }
+
+        onPointerMove() {}
+        onPointerUp() {}
+
+        update(dt) {
+          if (this.gameOver) return;
+
+          this.runTimer += dt * 12;
+          // Gradually ramp speed slightly with score
+          const currentSpeed = Math.min(2.75, this.angularSpeed + this.score * 0.025);
+          this.worldRotation -= currentSpeed * dt;
+
+          // Radial jump physics
+          if (this.jumpHeight > 0 || this.jumpVel > 0) {
+            this.jumpHeight += this.jumpVel * dt;
+            this.jumpVel -= this.gravity * dt;
+            if (this.jumpHeight <= 0) {
+              this.jumpHeight = 0;
+              this.jumpVel = 0;
+            }
+          }
+
+          // Update obstacles rotating around the inner planet
+          for (const obs of this.obstacles) {
+            obs.angle -= currentSpeed * dt;
+
+            // Normalize angle into [-PI, PI]
+            while (obs.angle < -Math.PI) obs.angle += Math.PI * 2;
+            while (obs.angle > Math.PI) obs.angle -= Math.PI * 2;
+
+            // Dino is fixed at -PI/2 (-1.5708)
+            const diff = obs.angle - this.dinoAngle;
+
+            // Score when obstacle passes behind Dino
+            if (!obs.passed && diff < -0.14 && diff > -1.2) {
+              obs.passed = true;
+              this.score++;
+              sfx.playScorePoint();
+            }
+
+            // Recycle obstacle ahead on the right/bottom side
+            if (obs.angle < -Math.PI + 0.25) {
+              obs.angle += Math.PI * 2 - (Math.random() * 0.35);
+              obs.height = 16 + Math.random() * 8;
+              obs.passed = false;
+            }
+
+            // Collision check near -PI/2
+            if (Math.abs(diff) < 0.115 && this.jumpHeight < obs.height - 3) {
+              this.gameOver = true;
+              sfx.playCrash();
+            }
+          }
+        }
+
+        draw(ctx) {
+          // Deep matte background
+          ctx.fillStyle = '#0d0e11';
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Outer subtle atmospheric ring
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.planetR + 48, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Inner dark planetoid circle (matching video)
+          const planetGrad = ctx.createRadialGradient(0, -15, 10, 0, 0, this.planetR);
+          planetGrad.addColorStop(0, '#1f232a');
+          planetGrad.addColorStop(1, '#121418');
+          ctx.fillStyle = planetGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.planetR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.planetR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Surface pebbles rotating with planet
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          for (let i = 0; i < 14; i++) {
+            const a = this.worldRotation + (i * Math.PI * 2) / 14;
+            const r = this.planetR - 8 - (i % 3) * 7;
+            ctx.fillRect(Math.cos(a) * r, Math.sin(a) * r, 2.5, 2.5);
+          }
+
+          // Draw Cacti / Spikes along perimeter
+          for (const obs of this.obstacles) {
+            ctx.save();
+            ctx.rotate(obs.angle + Math.PI / 2);
+            ctx.translate(0, -this.planetR);
+
+            // Pixel-style cactus
+            ctx.fillStyle = '#e5e7eb';
+            const h = obs.height;
+            // Center trunk
+            ctx.fillRect(-2.5, -h, 5, h);
+            // Left arm
+            ctx.fillRect(-6.5, -h * 0.68, 4, 2.5);
+            ctx.fillRect(-6.5, -h * 0.85, 2.5, h * 0.2);
+            // Right arm
+            ctx.fillRect(2.5, -h * 0.55, 4, 2.5);
+            ctx.fillRect(4, -h * 0.78, 2.5, h * 0.25);
+
+            ctx.restore();
+          }
+
+          // Draw Pixel-Art T-Rex at top (-PI/2)
+          ctx.save();
+          ctx.translate(0, -(this.planetR + this.jumpHeight));
+          this._drawPixelDino(ctx);
+          ctx.restore();
+
+          // Digital Score Counter at bottom (e.g. "01", "02" matching video)
+          const formattedScore = String(this.score).padStart(2, '0');
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(formattedScore, 0, 148);
+
+          if (this.gameOver) {
+            ctx.fillStyle = 'rgba(10, 11, 14, 0.72)';
+            ctx.beginPath();
+            ctx.arc(0, 0, this.planetR - 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ff6d3f';
+            ctx.font = '800 16px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('GAME OVER', 0, -8);
+
+            ctx.fillStyle = '#d1d5db';
+            ctx.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('TAP TO RESTART', 0, 14);
+          }
+        }
+
+        _drawPixelDino(ctx) {
+          // Crisp monochrome pixel-art T-Rex facing right
+          const p = 2.1; // pixel unit
+          const legFrame = Math.floor(this.runTimer) % 2;
+
+          // Sprite matrix (12x12 grid, origin at bottom-center)
+          const sprite = [
+            '000000111110',
+            '000000101111',
+            '000000111111',
+            '000000111000',
+            '100001111110',
+            '110011111000',
+            '111111111100',
+            '011111111000',
+            '001111110000',
+            '000110110000',
+            legFrame === 0 || this.jumpHeight > 0 ? '000100011000' : '000110010000',
+            legFrame === 0 || this.jumpHeight > 0 ? '000110000000' : '000000011000'
+          ];
+
+          ctx.fillStyle = '#f9fafb';
+          const offsetX = -6 * p;
+          const offsetY = -12 * p;
+
+          for (let r = 0; r < sprite.length; r++) {
+            for (let c = 0; c < sprite[r].length; c++) {
+              if (sprite[r][c] === '1') {
+                ctx.fillRect(offsetX + c * p, offsetY + r * p, p + 0.2, p + 0.2);
+              }
+            }
+          }
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 5. MINI-GAME 3: TACTILE METALLIC ZIPPER
+      // --------------------------------------------------------------------------
+      class TactileZipperGame {
+        constructor() {
+          this.minY = -145;
+          this.maxY = 145;
+          this.toothSpacing = 9.5;
+          this.reset();
+        }
+
+        reset() {
+          this.sliderY = -45; // Start partially zipped like in the video
+          this.dragging = false;
+          this.lastToothIdx = Math.floor((this.sliderY - this.minY) / this.toothSpacing);
+          this.pullTabAngle = 0;
+          this.pullTabVel = 0;
+        }
+
+        onPointerDown(pos) {
+          // Generous grab area around slider or along zipper track
+          if (Math.abs(pos.x) < 75 && Math.abs(pos.y) < 175) {
+            this.dragging = true;
+            this._moveSliderTo(pos.y);
+          }
+        }
+
+        onPointerMove(pos) {
+          if (!this.dragging) return;
+          this._moveSliderTo(pos.y);
+        }
+
+        onPointerUp() {
+          this.dragging = false;
+        }
+
+        _moveSliderTo(targetY) {
+          const clampedY = Math.max(this.minY, Math.min(this.maxY, targetY));
+          const deltaY = clampedY - this.sliderY;
+          this.sliderY = clampedY;
+
+          // Swing pull tab subtly with inertia
+          this.pullTabVel += deltaY * 0.04;
+
+          const currentToothIdx = Math.floor((this.sliderY - this.minY) / this.toothSpacing);
+          if (currentToothIdx !== this.lastToothIdx) {
+            const steps = Math.abs(currentToothIdx - this.lastToothIdx);
+            const zippingUp = currentToothIdx < this.lastToothIdx;
+            sfx.playZipperTooth(zippingUp, Math.min(1, steps / 4));
+            this.lastToothIdx = currentToothIdx;
+          }
+        }
+
+        update(dt) {
+          // Spring damping for dangling pull tab
+          const springForce = -this.pullTabAngle * 28;
+          this.pullTabVel += springForce * dt;
+          this.pullTabVel *= Math.pow(0.08, dt);
+          this.pullTabAngle += this.pullTabVel * dt;
+          this.pullTabAngle = Math.max(-0.45, Math.min(0.45, this.pullTabAngle));
+        }
+
+        draw(ctx) {
+          // 1. Underlying vibrant inner lining revealed when unzipped (above sliderY)
+          const innerGrad = ctx.createRadialGradient(0, -60, 10, 0, 0, LOGICAL_R);
+          innerGrad.addColorStop(0, '#1e2430');
+          innerGrad.addColorStop(1, '#090b0e');
+          ctx.fillStyle = innerGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle inner rib pattern
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+          ctx.lineWidth = 1;
+          for (let y = -180; y <= 180; y += 14) {
+            ctx.beginPath();
+            ctx.moveTo(-200, y);
+            ctx.lineTo(200, y);
+            ctx.stroke();
+          }
+
+          // Calculate V-opening angle above the slider
+          const openSpan = Math.max(0, this.sliderY - this.minY);
+          const maxSpread = Math.min(78, openSpan * 0.34);
+
+          const getHalfSpread = (y) => {
+            if (y >= this.sliderY) return 0;
+            const t = (this.sliderY - y) / Math.max(1, openSpan);
+            // Smooth curve parting outward
+            return Math.pow(t, 1.15) * maxSpread;
+          };
+
+          // 2. Left and Right Outer Textured Fabric Panels
+          this._drawFabricSide(ctx, -1, getHalfSpread);
+          this._drawFabricSide(ctx, 1, getHalfSpread);
+
+          // 3. Interlocking Metallic Zipper Teeth
+          const numTeeth = Math.floor((this.maxY - this.minY) / this.toothSpacing);
+          for (let i = 0; i <= numTeeth; i++) {
+            const ty = this.minY + i * this.toothSpacing;
+            const spread = getHalfSpread(ty);
+            const isZipped = ty >= this.sliderY - 2;
+
+            // Left tooth & Right tooth (staggered vertically by half a tooth when interlocked)
+            [-1, 1].forEach(side => {
+              const stagger = side === 1 ? this.toothSpacing * 0.48 : 0;
+              const yPos = ty + stagger;
+              if (yPos > this.maxY) return;
+
+              const s = getHalfSpread(yPos);
+              // Tilt angle follows the fabric edge curve
+              const sNext = getHalfSpread(yPos - 6);
+              const tangentAngle = Math.atan2(sNext - s, 6) * side;
+
+              ctx.save();
+              ctx.translate(side * (s + 4.5), yPos);
+              ctx.rotate(-tangentAngle);
+
+              // Metallic tooth pill
+              const toothW = isZipped ? 8.5 : 7.5;
+              const toothH = 4.4;
+              const tGrad = ctx.createLinearGradient(0, -toothH / 2, 0, toothH / 2);
+              tGrad.addColorStop(0, '#f3f4f6');
+              tGrad.addColorStop(0.5, '#9ca3af');
+              tGrad.addColorStop(1, '#4b5563');
+
+              ctx.fillStyle = tGrad;
+              ctx.beginPath();
+              ctx.roundRect(-toothW / 2, -toothH / 2, toothW, toothH, 1.8);
+              ctx.fill();
+              ctx.restore();
+            });
+          }
+
+          // Bottom metallic stop clasp
+          ctx.fillStyle = '#d1d5db';
+          ctx.beginPath();
+          ctx.roundRect(-9, this.maxY + 2, 18, 7, 2);
+          ctx.fill();
+
+          // 4. Tactile Zipper Slider & Dangling Pull Tab
+          ctx.save();
+          ctx.translate(0, this.sliderY);
+
+          // Slider shadow
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+          ctx.beginPath();
+          ctx.roundRect(-11, -13, 22, 28, 6);
+          ctx.fill();
+
+          // Slider body (brushed steel)
+          const bodyGrad = ctx.createLinearGradient(-11, -14, 11, 14);
+          bodyGrad.addColorStop(0, '#f9fafb');
+          bodyGrad.addColorStop(0.45, '#9ca3af');
+          bodyGrad.addColorStop(1, '#4b5563');
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.roundRect(-10.5, -14, 21, 26, 5.5);
+          ctx.fill();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+
+          // Center bridge loop
+          ctx.fillStyle = '#374151';
+          ctx.beginPath();
+          ctx.roundRect(-4.5, -5, 9, 10, 2);
+          ctx.fill();
+
+          // Dangling metallic pull-tab
+          ctx.save();
+          ctx.translate(0, 4);
+          ctx.rotate(this.pullTabAngle);
+
+          const tabGrad = ctx.createLinearGradient(-7, 0, 7, 32);
+          tabGrad.addColorStop(0, '#e5e7eb');
+          tabGrad.addColorStop(0.5, '#adb5bd');
+          tabGrad.addColorStop(1, '#6c757d');
+
+          ctx.fillStyle = tabGrad;
+          ctx.beginPath();
+          ctx.roundRect(-7.5, 2, 15, 28, 4);
+          ctx.fill();
+
+          // Cutout slot inside pull tab
+          ctx.fillStyle = '#111318';
+          ctx.beginPath();
+          ctx.roundRect(-3.2, 16, 6.4, 9, 2);
+          ctx.fill();
+
+          ctx.restore();
+          ctx.restore();
+        }
+
+        _drawFabricSide(ctx, side, getHalfSpread) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(side * 210, -210);
+          ctx.lineTo(0, -210);
+
+          for (let y = this.minY; y <= this.maxY; y += 6) {
+            const x = side * getHalfSpread(y);
+            ctx.lineTo(x, y);
+          }
+
+          ctx.lineTo(0, 210);
+          ctx.lineTo(side * 210, 210);
+          ctx.closePath();
+
+          // Dark woven textile fill
+          ctx.fillStyle = '#13151a';
+          ctx.fill();
+
+          // Subtle stitching line parallel to zipper tape
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let y = this.minY; y <= this.maxY; y += 8) {
+            const x = side * (getHalfSpread(y) + 15);
+            if (y === this.minY) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 6. MINI-GAME 4: GLASS SHATTER & COSMIC SPACE REVEAL
+      // --------------------------------------------------------------------------
+      class GlassShatterGame {
+        constructor() {
+          this.stars = [];
+          this.asteroids = [];
+          this._initCosmicBackground();
+          this.reset();
+        }
+
+        _initCosmicBackground() {
+          // Twinkling stars
+          for (let i = 0; i < 65; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.sqrt(Math.random()) * 192;
+            this.stars.push({
+              x: Math.cos(angle) * dist,
+              y: Math.sin(angle) * dist,
+              r: 0.8 + Math.random() * 1.8,
+              phase: Math.random() * Math.PI * 2,
+              speed: 1.5 + Math.random() * 2.5
+            });
+          }
+
+          // Floating purple asteroids/planets matching the video reveal
+          const configs = [
+            { x: -95, y: -90, r: 28, rot: 0.3, vRot: 0.12 },
+            { x: 105, y: -65, r: 26, rot: 1.8, vRot: -0.15 },
+            { x: -110, y: 78, r: 30, rot: 2.5, vRot: 0.1 },
+            { x: 96, y: 92, r: 29, rot: 4.1, vRot: -0.11 },
+            { x: 5, y: -125, r: 20, rot: 1.1, vRot: 0.18 },
+            { x: -8, y: 128, r: 22, rot: 3.4, vRot: -0.14 }
+          ];
+
+          this.asteroids = configs.map(c => {
+            const verts = [];
+            const pts = 9;
+            for (let i = 0; i < pts; i++) {
+              const a = (i * Math.PI * 2) / pts;
+              const rad = c.r * (0.82 + Math.random() * 0.28);
+              verts.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad });
+            }
+            return { ...c, verts };
+          });
+        }
+
+        reset() {
+          // Partition circle into a radial/Voronoi-style web of polygonal glass panels
+          this.shards = [];
+          this.fallingShards = [];
+          this.crackLines = [];
+          this.tapCount = 0;
+
+          const rings = [0, 44, 92, 142, 205];
+          const sectors = 10;
+          const jitterPts = [];
+
+          // Generate jittered grid vertices
+          for (let rIdx = 0; rIdx < rings.length; rIdx++) {
+            const ringPts = [];
+            const baseR = rings[rIdx];
+            for (let s = 0; s < sectors; s++) {
+              if (rIdx === 0) {
+                ringPts.push({ x: (Math.random() - 0.5) * 10, y: (Math.random() - 0.5) * 10 });
+              } else {
+                const angle = (s * Math.PI * 2) / sectors + (rIdx % 2) * 0.18 + (Math.random() - 0.5) * 0.22;
+                const rad = baseR + (rIdx < rings.length - 1 ? (Math.random() - 0.5) * 14 : 0);
+                ringPts.push({ x: Math.cos(angle) * rad, y: Math.sin(angle) * rad });
+              }
+            }
+            jitterPts.push(ringPts);
+          }
+
+          // Build quadrilateral & triangular glass shards from vertices
+          for (let rIdx = 0; rIdx < rings.length - 1; rIdx++) {
+            for (let s = 0; s < sectors; s++) {
+              const sNext = (s + 1) % sectors;
+              const p1 = jitterPts[rIdx][s];
+              const p2 = jitterPts[rIdx][sNext];
+              const p3 = jitterPts[rIdx + 1][sNext];
+              const p4 = jitterPts[rIdx + 1][s];
+
+              const poly = rIdx === 0 ? [p1, p3, p4] : [p1, p2, p3, p4];
+              const cx = poly.reduce((acc, p) => acc + p.x, 0) / poly.length;
+              const cy = poly.reduce((acc, p) => acc + p.y, 0) / poly.length;
+
+              this.shards.push({
+                poly,
+                cx,
+                cy,
+                cracked: false,
+                broken: false,
+                stress: 0
+              });
+            }
+          }
+        }
+
+        onPointerDown(pos) {
+          this.tapCount++;
+          let hitAny = false;
+          let shatteredAny = false;
+
+          // Generate spiderweb radial cracks from tap point
+          const numRays = 6 + Math.floor(Math.random() * 4);
+          for (let i = 0; i < numRays; i++) {
+            const angle = (i * Math.PI * 2) / numRays + (Math.random() - 0.5) * 0.35;
+            const len = 35 + Math.random() * 75;
+            this.crackLines.push({
+              x1: pos.x,
+              y1: pos.y,
+              x2: pos.x + Math.cos(angle) * len,
+              y2: pos.y + Math.sin(angle) * len,
+              alpha: 0.9
+            });
+          }
+
+          // Affect glass shards near the tap point
+          for (const shard of this.shards) {
+            if (shard.broken) continue;
+            const d = Math.hypot(shard.cx - pos.x, shard.cy - pos.y);
+
+            if (d < 46) {
+              // Direct hit shatters and knocks away the glass shard!
+              shard.broken = true;
+              shatteredAny = true;
+              hitAny = true;
+
+              const pushAngle = Math.atan2(shard.cy - pos.y, shard.cx - pos.x);
+              this.fallingShards.push({
+                poly: shard.poly,
+                cx: shard.cx,
+                cy: shard.cy,
+                vx: Math.cos(pushAngle) * (60 + Math.random() * 90),
+                vy: Math.sin(pushAngle) * (40 + Math.random() * 70) + 90,
+                rot: 0,
+                vRot: (Math.random() - 0.5) * 7,
+                scale: 1,
+                alpha: 1
+              });
+            } else if (d < 115) {
+              // Surrounding shards fracture with spiderweb lines
+              shard.cracked = true;
+              shard.stress++;
+              hitAny = true;
+              if (shard.stress >= 3) {
+                shard.broken = true;
+                shatteredAny = true;
+                this.fallingShards.push({
+                  poly: shard.poly,
+                  cx: shard.cx,
+                  cy: shard.cy,
+                  vx: (Math.random() - 0.5) * 80,
+                  vy: 110 + Math.random() * 80,
+                  rot: 0,
+                  vRot: (Math.random() - 0.5) * 6,
+                  scale: 1,
+                  alpha: 1
+                });
+              }
+            }
+          }
+
+          if (hitAny || this.tapCount > 0) {
+            sfx.playGlassCrack(shatteredAny);
+          }
+
+          // Auto-restore if 92%+ of glass is shattered
+          const remaining = this.shards.filter(s => !s.broken).length;
+          if (remaining <= 3) {
+            setTimeout(() => this.reset(), 1200);
+          }
+        }
+
+        onPointerMove() {}
+        onPointerUp() {}
+
+        update(dt) {
+          for (const star of this.stars) {
+            star.phase += star.speed * dt;
+          }
+          for (const ast of this.asteroids) {
+            ast.rot += ast.vRot * dt;
+          }
+          for (let i = this.fallingShards.length - 1; i >= 0; i--) {
+            const fs = this.fallingShards[i];
+            fs.cx += fs.vx * dt;
+            fs.cy += fs.vy * dt;
+            fs.vy += 420 * dt; // Gravity
+            fs.rot += fs.vRot * dt;
+            fs.scale = Math.max(0.2, fs.scale - dt * 0.55);
+            fs.alpha -= dt * 1.15;
+            if (fs.alpha <= 0) this.fallingShards.splice(i, 1);
+          }
+        }
+
+        draw(ctx) {
+          // 1. Underlying Deep Cosmic Space Scene
+          const spaceGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, LOGICAL_R);
+          spaceGrad.addColorStop(0, '#131126');
+          spaceGrad.addColorStop(0.65, '#0b0a17');
+          spaceGrad.addColorStop(1, '#05050a');
+          ctx.fillStyle = spaceGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Twinkling stars
+          for (const st of this.stars) {
+            const alpha = 0.35 + 0.65 * Math.abs(Math.sin(st.phase));
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Floating purple asteroids/planets (matching video)
+          for (const ast of this.asteroids) {
+            ctx.save();
+            ctx.translate(ast.x, ast.y);
+            ctx.rotate(ast.rot);
+
+            ctx.fillStyle = '#53456e';
+            ctx.strokeStyle = '#9b87c4';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ast.verts.forEach((v, i) => {
+              if (i === 0) ctx.moveTo(v.x, v.y);
+              else ctx.lineTo(v.x, v.y);
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Crater details
+            ctx.fillStyle = '#3c3152';
+            ctx.beginPath();
+            ctx.arc(-ast.r * 0.25, -ast.r * 0.2, ast.r * 0.24, 0, Math.PI * 2);
+            ctx.arc(ast.r * 0.3, ast.r * 0.15, ast.r * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 2. Intact & Cracked Dark Glass Shards
+          for (const shard of this.shards) {
+            if (shard.broken) continue;
+
+            ctx.save();
+            ctx.beginPath();
+            shard.poly.forEach((p, idx) => {
+              if (idx === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+
+            // Glossy dark smoked glass surface
+            ctx.fillStyle = shard.cracked ? 'rgba(14, 16, 21, 0.94)' : 'rgba(11, 13, 17, 0.985)';
+            ctx.fill();
+
+            // Visible spiderweb fracture edge when cracked
+            if (shard.cracked) {
+              ctx.strokeStyle = 'rgba(235, 242, 255, 0.72)';
+              ctx.lineWidth = 1.25;
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Radial fracture lines over intact shards
+          ctx.save();
+          ctx.strokeStyle = 'rgba(240, 246, 255, 0.65)';
+          ctx.lineWidth = 1;
+          for (const cl of this.crackLines) {
+            ctx.beginPath();
+            ctx.moveTo(cl.x1, cl.y1);
+            ctx.lineTo(cl.x2, cl.y2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Subtle glossy reflection on unbroken glass
+          if (this.tapCount === 0) {
+            const sheen = ctx.createLinearGradient(-140, -140, 120, 120);
+            sheen.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+            sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.02)');
+            sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = sheen;
+            ctx.beginPath();
+            ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 3. Tumbling Shattered Glass Shards
+          for (const fs of this.fallingShards) {
+            ctx.save();
+            ctx.translate(fs.cx, fs.cy);
+            ctx.rotate(fs.rot);
+            ctx.scale(fs.scale, fs.scale);
+            ctx.globalAlpha = Math.max(0, fs.alpha);
+
+            ctx.beginPath();
+            fs.poly.forEach((p, idx) => {
+              const lx = p.x - fs.cx;
+              const ly = p.y - fs.cy;
+              if (idx === 0) ctx.moveTo(lx, ly);
+              else ctx.lineTo(lx, ly);
+            });
+            ctx.closePath();
+
+            ctx.fillStyle = 'rgba(28, 34, 46, 0.85)';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 7. MINI-GAME 5: CONCENTRIC MAZE / TILT LABYRINTH
+      // --------------------------------------------------------------------------
+      class ConcentricMazeGame {
+        constructor() {
+          this.ringRadii = [34, 62, 90, 118, 146, 174];
+          this.ballR = 6.2;
+          this.tilt = { x: 0, y: 0 };
+          this.gyroActive = false;
+          this.gyroOffset = { beta: 0, gamma: 0 };
+          this.rawGyro = { beta: 0, gamma: 0 };
+          this.touchDragging = false;
+          this.touchOrigin = { x: 0, y: 0 };
+          this.winFlash = 0;
+          this.reset();
+        }
+
+        reset() {
+          this.rings = [];
+          let prevGapAngle = Math.PI * 0.5;
+
+          // Build 6 concentric walls with randomized gaps & radial dividers
+          for (let i = 0; i < this.ringRadii.length; i++) {
+            const r = this.ringRadii[i];
+            const gapSpan = i === 0 ? 0.62 : 0.42 - i * 0.02;
+            // Offset gap angle well away from previous ring's gap
+            const gapAngle = (prevGapAngle + Math.PI * (0.65 + Math.random() * 0.7)) % (Math.PI * 2);
+            prevGapAngle = gapAngle;
+
+            // Optional radial wall blocking shortcutting
+            const hasRadialWall = i < this.ringRadii.length - 1;
+            const radialAngle = (gapAngle + Math.PI * (0.45 + Math.random() * 0.35)) % (Math.PI * 2);
+
+            this.rings.push({
+              r,
+              gapAngle,
+              gapSpan,
+              hasRadialWall,
+              radialAngle,
+              nextR: i < this.ringRadii.length - 1 ? this.ringRadii[i + 1] : r
+            });
+          }
+
+          // Place glowing white ball in outermost track opposite the outer gap
+          const outer = this.rings[this.rings.length - 1];
+          const startAngle = outer.gapAngle + Math.PI;
+          const startTrackR = outer.r - 14;
+          this.ball = {
+            x: Math.cos(startAngle) * startTrackR,
+            y: Math.sin(startAngle) * startTrackR,
+            vx: 0,
+            vy: 0
+          };
+          this.winFlash = 0;
+        }
+
+        calibrateGyro() {
+          this.gyroOffset.beta = this.rawGyro.beta;
+          this.gyroOffset.gamma = this.rawGyro.gamma;
+          sfx.playHardwareClick();
+        }
+
+        handleDeviceOrientation(beta, gamma) {
+          if (beta === null || gamma === null) return;
+          this.gyroActive = true;
+          this.rawGyro = { beta, gamma };
+          const dGamma = Math.max(-35, Math.min(35, gamma - this.gyroOffset.gamma));
+          const dBeta = Math.max(-35, Math.min(35, beta - this.gyroOffset.beta));
+          this.tilt.x = dGamma / 35;
+          this.tilt.y = dBeta / 35;
+        }
+
+        onPointerDown(pos) {
+          this.touchDragging = true;
+          this.touchOrigin = { x: pos.x, y: pos.y };
+        }
+
+        onPointerMove(pos) {
+          if (!this.touchDragging) return;
+          // Virtual joystick / tilt vector from touch drag
+          const dx = pos.x - this.touchOrigin.x;
+          const dy = pos.y - this.touchOrigin.y;
+          this.tilt.x = Math.max(-1, Math.min(1, dx / 75));
+          this.tilt.y = Math.max(-1, Math.min(1, dy / 75));
+        }
+
+        onPointerUp() {
+          this.touchDragging = false;
+          if (!this.gyroActive) {
+            this.tilt.x = 0;
+            this.tilt.y = 0;
+          }
+        }
+
+        _angleInGap(angle, gapAngle, gapSpan) {
+          let diff = angle - gapAngle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          return Math.abs(diff) < gapSpan * 0.5;
+        }
+
+        update(dt) {
+          if (this.winFlash > 0) {
+            this.winFlash = Math.max(0, this.winFlash - dt * 2.2);
+          }
+
+          const accel = 520;
+          const subSteps = 5;
+          const subDt = dt / subSteps;
+
+          for (let step = 0; step < subSteps; step++) {
+            this.ball.vx += this.tilt.x * accel * subDt;
+            this.ball.vy += this.tilt.y * accel * subDt;
+
+            // Smooth rolling damping
+            const damp = Math.pow(0.09, subDt);
+            this.ball.vx *= damp;
+            this.ball.vy *= damp;
+
+            this.ball.x += this.ball.vx * subDt;
+            this.ball.y += this.ball.vy * subDt;
+
+            const dist = Math.hypot(this.ball.x, this.ball.y);
+            const angle = Math.atan2(this.ball.y, this.ball.x);
+
+            // Check goal in center bullseye
+            if (dist < 16) {
+              sfx.playMazeChime();
+              this.reset();
+              this.winFlash = 1;
+              return;
+            }
+
+            // Collide against concentric ring walls
+            const wallHalfThick = 2.0;
+            const effectiveR = this.ballR + wallHalfThick;
+
+            for (const ring of this.rings) {
+              const radialDiff = dist - ring.r;
+              if (Math.abs(radialDiff) < effectiveR) {
+                // If ball is inside the gap angular window, let it pass cleanly!
+                if (!this._angleInGap(angle, ring.gapAngle, ring.gapSpan * 0.86)) {
+                  const nx = this.ball.x / (dist || 1);
+                  const ny = this.ball.y / (dist || 1);
+                  const sign = radialDiff >= 0 ? 1 : -1;
+
+                  this.ball.x = nx * (ring.r + sign * effectiveR);
+                  this.ball.y = ny * (ring.r + sign * effectiveR);
+
+                  const vn = this.ball.vx * nx + this.ball.vy * ny;
+                  if (vn * sign < 0) {
+                    this.ball.vx -= 1.35 * vn * nx;
+                    this.ball.vy -= 1.35 * vn * ny;
+                    if (step === 0 && Math.abs(vn) > 75) {
+                      sfx.playWallThud(Math.min(0.6, Math.abs(vn) / 400));
+                    }
+                  }
+                }
+              }
+
+              // Collide against radial divider walls between ring.r and ring.nextR
+              if (ring.hasRadialWall && dist > ring.r && dist < ring.nextR) {
+                const wx = Math.cos(ring.radialAngle);
+                const wy = Math.sin(ring.radialAngle);
+                // Signed perpendicular distance from ball center to radial line
+                const perp = -this.ball.x * wy + this.ball.y * wx;
+                if (Math.abs(perp) < effectiveR) {
+                  const sign = perp >= 0 ? 1 : -1;
+                  const pnx = -wy * sign;
+                  const pny = wx * sign;
+                  const push = effectiveR - Math.abs(perp);
+                  this.ball.x += pnx * push;
+                  this.ball.y += pny * push;
+
+                  const vn = this.ball.vx * pnx + this.ball.vy * pny;
+                  if (vn < 0) {
+                    this.ball.vx -= 1.35 * vn * pnx;
+                    this.ball.vy -= 1.35 * vn * pny;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        draw(ctx) {
+          // Deep matte background
+          ctx.fillStyle = '#0d0e12';
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Win pulse flash
+          if (this.winFlash > 0) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.winFlash * 0.16})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Center Bullseye Goal Dot
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, 14, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Draw Concentric Ring Walls & Radial Dividers
+          ctx.strokeStyle = 'rgba(235, 240, 248, 0.72)';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+
+          for (const ring of this.rings) {
+            const startA = ring.gapAngle + ring.gapSpan * 0.5;
+            const endA = ring.gapAngle + Math.PI * 2 - ring.gapSpan * 0.5;
+
+            ctx.beginPath();
+            ctx.arc(0, 0, ring.r, startA, endA);
+            ctx.stroke();
+
+            if (ring.hasRadialWall) {
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ring.radialAngle) * ring.r, Math.sin(ring.radialAngle) * ring.r);
+              ctx.lineTo(Math.cos(ring.radialAngle) * ring.nextR, Math.sin(ring.radialAngle) * ring.nextR);
+              ctx.stroke();
+            }
+          }
+
+          // Virtual tilt direction indicator when dragging on touch screen
+          if (this.touchDragging && (Math.abs(this.tilt.x) > 0.05 || Math.abs(this.tilt.y) > 0.05)) {
+            ctx.strokeStyle = 'rgba(255, 109, 63, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(this.ball.x, this.ball.y);
+            ctx.lineTo(this.ball.x + this.tilt.x * 28, this.ball.y + this.tilt.y * 28);
+            ctx.stroke();
+          }
+
+          // Glowing White Labyrinth Ball
+          ctx.save();
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(this.ball.x, this.ball.y, this.ballR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 8. MINI-GAME 6: ROTARY SAFE / COMBINATION DIAL
+      // --------------------------------------------------------------------------
+      class RotarySafeGame {
+        constructor() {
+          this.totalTicks = 60;
+          this.reset();
+        }
+
+        reset() {
+          this.angle = 0;
+          this.angVel = 0;
+          this.dragging = false;
+          this.lastPointerAngle = 0;
+          this.lastTick = 0;
+          this.combo = [
+            Math.floor(Math.random() * 60),
+            Math.floor(Math.random() * 60),
+            Math.floor(Math.random() * 60)
+          ];
+          this.stage = 0; // 0, 1, 2, 3 (unlocked)
+          this.holdTimer = 0;
+          this.unlockedFlash = 0;
+        }
+
+        _currentNumber() {
+          const norm = ((-this.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          return Math.round((norm / (Math.PI * 2)) * this.totalTicks) % this.totalTicks;
+        }
+
+        onPointerDown(pos) {
+          this.dragging = true;
+          this.angVel = 0;
+          this.lastPointerAngle = Math.atan2(pos.y, pos.x);
+        }
+
+        onPointerMove(pos) {
+          if (!this.dragging) return;
+          const a = Math.atan2(pos.y, pos.x);
+          let delta = a - this.lastPointerAngle;
+          while (delta > Math.PI) delta -= Math.PI * 2;
+          while (delta < -Math.PI) delta += Math.PI * 2;
+          this.angle += delta;
+          this.angVel = delta * 55;
+          this.lastPointerAngle = a;
+        }
+
+        onPointerUp() {
+          this.dragging = false;
+        }
+
+        update(dt) {
+          if (!this.dragging) {
+            this.angle += this.angVel * dt;
+            this.angVel *= Math.pow(0.05, dt);
+            if (Math.abs(this.angVel) < 0.02) this.angVel = 0;
+          }
+
+          if (this.unlockedFlash > 0) {
+            this.unlockedFlash = Math.max(0, this.unlockedFlash - dt * 1.5);
+          }
+
+          const num = this._currentNumber();
+          if (num !== this.lastTick) {
+            this.lastTick = num;
+            const isTarget = this.stage < 3 && num === this.combo[this.stage];
+            sfx.playRatchetTick(isTarget);
+            this.holdTimer = 0;
+          }
+
+          // Pause briefly on target number to lock in that tumbler
+          if (this.stage < 3 && num === this.combo[this.stage] && Math.abs(this.angVel) < 1.2) {
+            this.holdTimer += dt;
+            if (this.holdTimer >= 0.35) {
+              this.stage++;
+              this.holdTimer = 0;
+              if (this.stage === 3) {
+                sfx.playMazeChime();
+                this.unlockedFlash = 1;
+              } else {
+                sfx.playPocketPop();
+              }
+            }
+          }
+        }
+
+        draw(ctx) {
+          // Brushed gunmetal background
+          const bg = ctx.createRadialGradient(0, 0, 15, 0, 0, LOGICAL_R);
+          bg.addColorStop(0, '#1e222b');
+          bg.addColorStop(1, '#0b0c10');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rotating knurled dial plate
+          ctx.save();
+          ctx.rotate(this.angle);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.arc(0, 0, 168, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let i = 0; i < this.totalTicks; i++) {
+            const a = (i / this.totalTicks) * Math.PI * 2 - Math.PI / 2;
+            const isMajor = i % 5 === 0;
+            const rOuter = 178;
+            const rInner = isMajor ? 156 : 165;
+
+            ctx.strokeStyle = isMajor ? '#f3f4f6' : 'rgba(255,255,255,0.35)';
+            ctx.lineWidth = isMajor ? 2.2 : 1.2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * rInner, Math.sin(a) * rInner);
+            ctx.lineTo(Math.cos(a) * rOuter, Math.sin(a) * rOuter);
+            ctx.stroke();
+
+            if (i % 10 === 0) {
+              ctx.save();
+              ctx.translate(Math.cos(a) * 140, Math.sin(a) * 140);
+              ctx.rotate(a + Math.PI / 2);
+              ctx.fillStyle = '#d1d5db';
+              ctx.font = '700 13px ui-monospace, monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(i), 0, 0);
+              ctx.restore();
+            }
+          }
+          ctx.restore();
+
+          // Fixed Top Red Index Marker
+          ctx.fillStyle = '#ff5722';
+          ctx.beginPath();
+          ctx.moveTo(0, -182);
+          ctx.lineTo(-7, -195);
+          ctx.lineTo(7, -195);
+          ctx.closePath();
+          ctx.fill();
+
+          // Center Vault Hub
+          ctx.fillStyle = '#12141a';
+          ctx.beginPath();
+          ctx.arc(0, 0, 96, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = this.stage === 3 ? '#10b981' : 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Current Dial Readout
+          const current = String(this._currentNumber()).padStart(2, '0');
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 36px ui-monospace, SFMono-Regular, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(current, 0, -14);
+
+          // 3 Tumbler Combination Pills
+          for (let i = 0; i < 3; i++) {
+            const cx = (i - 1) * 44;
+            const cy = 30;
+            const solved = i < this.stage;
+            const active = i === this.stage;
+
+            ctx.fillStyle = solved ? '#10b981' : active ? 'rgba(255, 87, 34, 0.25)' : 'rgba(255,255,255,0.08)';
+            ctx.beginPath();
+            ctx.roundRect(cx - 17, cy - 13, 34, 26, 7);
+            ctx.fill();
+
+            if (active) {
+              ctx.strokeStyle = '#ff5722';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = solved ? '#052e16' : '#f3f4f6';
+            ctx.font = '700 13px ui-monospace, monospace';
+            ctx.fillText(String(this.combo[i]).padStart(2, '0'), cx, cy + 1);
+          }
+
+          if (this.stage === 3) {
+            ctx.fillStyle = '#10b981';
+            ctx.font = '800 12px -apple-system, sans-serif';
+            ctx.fillText('VAULT UNLOCKED', 0, 62);
+          }
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 9. MINI-GAME 7: SILICONE BUBBLE WRAP POP GRID
+      // --------------------------------------------------------------------------
+      class BubbleWrapGame {
+        constructor() {
+          this.bubbles = [];
+          this.reset();
+        }
+
+        reset() {
+          this.bubbles = [];
+          const spacing = 42;
+          const r = 17.5;
+          for (let row = -3; row <= 3; row++) {
+            const offsetX = (Math.abs(row) % 2) * (spacing * 0.5);
+            for (let col = -4; col <= 4; col++) {
+              const x = col * spacing + offsetX;
+              const y = row * (spacing * 0.88);
+              if (Math.hypot(x, y) <= 162) {
+                this.bubbles.push({
+                  x,
+                  y,
+                  r,
+                  popped: false,
+                  anim: 0 // 0 = inflated, 1 = popped
+                });
+              }
+            }
+          }
+        }
+
+        _tryPopAt(pos) {
+          let poppedAny = false;
+          for (const b of this.bubbles) {
+            if (!b.popped && Math.hypot(pos.x - b.x, pos.y - b.y) <= b.r + 4) {
+              b.popped = true;
+              poppedAny = true;
+              sfx.playBubblePop((b.y + 160) / 320);
+            }
+          }
+          if (poppedAny && this.bubbles.every(b => b.popped)) {
+            setTimeout(() => {
+              sfx.playMazeChime();
+              this.reset();
+            }, 450);
+          }
+        }
+
+        onPointerDown(pos) {
+          this.swiping = true;
+          this._tryPopAt(pos);
+        }
+
+        onPointerMove(pos) {
+          if (this.swiping) this._tryPopAt(pos);
+        }
+
+        onPointerUp() {
+          this.swiping = false;
+        }
+
+        update(dt) {
+          for (const b of this.bubbles) {
+            const target = b.popped ? 1 : 0;
+            b.anim += (target - b.anim) * Math.min(1, dt * 22);
+          }
+        }
+
+        draw(ctx) {
+          ctx.fillStyle = '#111318';
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Outer silicone mat rim
+          ctx.strokeStyle = 'rgba(255, 109, 63, 0.25)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 186, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (const b of this.bubbles) {
+            const t = b.anim;
+            // Base socket ring
+            ctx.fillStyle = '#090a0d';
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (t < 0.5) {
+              // Inflated glossy dome
+              const grad = ctx.createRadialGradient(
+                b.x - b.r * 0.3,
+                b.y - b.r * 0.3,
+                2,
+                b.x,
+                b.y,
+                b.r
+              );
+              grad.addColorStop(0, '#ff9e80');
+              grad.addColorStop(0.55, '#ff5722');
+              grad.addColorStop(1, '#9a2807');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.r * (1 - t * 0.12), 0, Math.PI * 2);
+              ctx.fill();
+
+              // Specular highlight
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+              ctx.beginPath();
+              ctx.ellipse(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.28, b.r * 0.16, -0.6, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Concave inverted dimple
+              const dimpleGrad = ctx.createRadialGradient(
+                b.x + b.r * 0.25,
+                b.y + b.r * 0.25,
+                2,
+                b.x,
+                b.y,
+                b.r * 0.88
+              );
+              dimpleGrad.addColorStop(0, '#4e1606');
+              dimpleGrad.addColorStop(1, '#1f0b05');
+              ctx.fillStyle = dimpleGrad;
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.r * 0.88, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.strokeStyle = 'rgba(255, 110, 64, 0.32)';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 10. MINI-GAME 8: NEWTON'S CRADLE PENDULUMS
+      // --------------------------------------------------------------------------
+      class NewtonsCradleGame {
+        constructor() {
+          this.count = 5;
+          this.ballR = 17.5;
+          this.length = 172;
+          this.pivotY = -125;
+          this.reset();
+        }
+
+        reset() {
+          this.balls = [];
+          const spacing = this.ballR * 2.02;
+          const startX = -((this.count - 1) * spacing) / 2;
+          for (let i = 0; i < this.count; i++) {
+            this.balls.push({
+              pivotX: startX + i * spacing,
+              angle: i === 0 ? -0.72 : 0, // Pull first sphere back for immediate motion
+              angVel: 0
+            });
+          }
+          this.grabbedIdx = -1;
+        }
+
+        _getBallPos(b) {
+          return {
+            x: b.pivotX + Math.sin(b.angle) * this.length,
+            y: this.pivotY + Math.cos(b.angle) * this.length
+          };
+        }
+
+        onPointerDown(pos) {
+          let bestIdx = -1;
+          let bestDist = 42;
+          this.balls.forEach((b, idx) => {
+            const p = this._getBallPos(b);
+            const d = Math.hypot(pos.x - p.x, pos.y - p.y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = idx;
+            }
+          });
+          if (bestIdx !== -1) {
+            this.grabbedIdx = bestIdx;
+            this.balls[bestIdx].angVel = 0;
+            sfx.haptic(8);
+          }
+        }
+
+        onPointerMove(pos) {
+          if (this.grabbedIdx === -1) return;
+          const b = this.balls[this.grabbedIdx];
+          const dx = pos.x - b.pivotX;
+          const dy = Math.max(20, pos.y - this.pivotY);
+          b.angle = Math.max(-1.15, Math.min(1.15, Math.atan2(dx, dy)));
+          b.angVel = 0;
+        }
+
+        onPointerUp() {
+          this.grabbedIdx = -1;
+        }
+
+        update(dt) {
+          const gravity = 14.5;
+          const subSteps = 6;
+          const subDt = dt / subSteps;
+
+          for (let step = 0; step < subSteps; step++) {
+            for (let i = 0; i < this.count; i++) {
+              if (i === this.grabbedIdx) continue;
+              const b = this.balls[i];
+              const angAcc = -(gravity / (this.length / 60)) * Math.sin(b.angle);
+              b.angVel += angAcc * subDt;
+              b.angVel *= Math.pow(0.92, subDt);
+              b.angle += b.angVel * subDt;
+            }
+
+            // Elastic sphere-to-sphere momentum transfer
+            for (let i = 0; i < this.count - 1; i++) {
+              const a = this.balls[i];
+              const b = this.balls[i + 1];
+              const pa = this._getBallPos(a);
+              const pb = this._getBallPos(b);
+              const dx = pb.x - pa.x;
+              const dy = pb.y - pa.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = this.ballR * 2;
+
+              if (dist < minDist) {
+                const overlap = (minDist - dist) * 0.5;
+                const dAngle = overlap / this.length;
+                if (i !== this.grabbedIdx) a.angle -= dAngle;
+                if (i + 1 !== this.grabbedIdx) b.angle += dAngle;
+
+                const relVel = a.angVel - b.angVel;
+                if (relVel > 0) {
+                  const temp = a.angVel;
+                  a.angVel = b.angVel * 0.992;
+                  b.angVel = temp * 0.992;
+                  if (step === 0 && relVel > 0.22) {
+                    sfx.playBallClack(Math.min(1, relVel / 3.2));
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        draw(ctx) {
+          const bg = ctx.createRadialGradient(0, -40, 10, 0, 0, LOGICAL_R);
+          bg.addColorStop(0, '#1a1d24');
+          bg.addColorStop(1, '#0a0b0e');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Top machined suspension bar
+          ctx.strokeStyle = '#6b7280';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-110, this.pivotY);
+          ctx.lineTo(110, this.pivotY);
+          ctx.stroke();
+
+          // Wires & Chrome Spheres
+          for (const b of this.balls) {
+            const p = this._getBallPos(b);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(b.pivotX, this.pivotY);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+
+            // Pivot pin
+            ctx.fillStyle = '#d1d5db';
+            ctx.beginPath();
+            ctx.arc(b.pivotX, this.pivotY, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Chrome sphere
+            const grad = ctx.createRadialGradient(
+              p.x - this.ballR * 0.35,
+              p.y - this.ballR * 0.35,
+              2,
+              p.x,
+              p.y,
+              this.ballR
+            );
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.45, '#9ca3af');
+            grad.addColorStop(0.85, '#374151');
+            grad.addColorStop(1, '#111827');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, this.ballR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 11. MINI-GAME 9: MAGNETIC FERROFLUID VISUALIZER
+      // --------------------------------------------------------------------------
+      class FerrofluidGame {
+        constructor() {
+          this.numPts = 72;
+          this.baseR = 76;
+          this.magnet = { x: 0, y: 0, active: false };
+          this.time = 0;
+          this.reset();
+        }
+
+        reset() {
+          this.magnet = { x: 0, y: 0, active: false };
+          this.blobCenter = { x: 0, y: 0, vx: 0, vy: 0 };
+        }
+
+        onPointerDown(pos) {
+          this.magnet.active = true;
+          this.magnet.x = pos.x;
+          this.magnet.y = pos.y;
+          sfx.playSwitchSnap(true);
+        }
+
+        onPointerMove(pos) {
+          if (!this.magnet.active) return;
+          this.magnet.x = pos.x;
+          this.magnet.y = pos.y;
+        }
+
+        onPointerUp() {
+          this.magnet.active = false;
+        }
+
+        update(dt) {
+          this.time += dt * 4.5;
+          const targetX = this.magnet.active ? this.magnet.x * 0.48 : 0;
+          const targetY = this.magnet.active ? this.magnet.y * 0.48 : 0;
+
+          this.blobCenter.vx += (targetX - this.blobCenter.x) * 35 * dt;
+          this.blobCenter.vy += (targetY - this.blobCenter.y) * 35 * dt;
+          this.blobCenter.vx *= Math.pow(0.06, dt);
+          this.blobCenter.vy *= Math.pow(0.06, dt);
+          this.blobCenter.x += this.blobCenter.vx * dt;
+          this.blobCenter.y += this.blobCenter.vy * dt;
+        }
+
+        draw(ctx) {
+          // Silver-blue laboratory chamber background
+          const bg = ctx.createRadialGradient(0, 0, 15, 0, 0, LOGICAL_R);
+          bg.addColorStop(0, '#cfd8e3');
+          bg.addColorStop(0.75, '#94a3b8');
+          bg.addColorStop(1, '#475569');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Magnetic field ripple rings around pointer
+          if (this.magnet.active) {
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+            ctx.lineWidth = 1.5;
+            for (let r = 24; r <= 72; r += 24) {
+              ctx.beginPath();
+              ctx.arc(this.magnet.x, this.magnet.y, r + Math.sin(this.time * 2) * 3, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+
+          // Spiky Ferrofluid Blob
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i <= this.numPts; i++) {
+            const a = (i / this.numPts) * Math.PI * 2;
+            const px = this.blobCenter.x + Math.cos(a) * this.baseR;
+            const py = this.blobCenter.y + Math.sin(a) * this.baseR;
+
+            let spike = Math.sin(a * 12 + this.time) * 3.5;
+            if (this.magnet.active) {
+              const dx = this.magnet.x - px;
+              const dy = this.magnet.y - py;
+              const d = Math.hypot(dx, dy);
+              const pull = Math.max(0, 1 - d / 165);
+              // Sharp magnetic spikes aligned toward finger pole
+              const ridge = Math.pow(Math.abs(Math.sin(a * 18 - this.time * 1.4)), 3);
+              spike += pull * (26 + ridge * 34);
+            }
+
+            const r = this.baseR + spike;
+            const vx = this.blobCenter.x + Math.cos(a) * r;
+            const vy = this.blobCenter.y + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+
+          const fluidGrad = ctx.createRadialGradient(
+            this.blobCenter.x - 20,
+            this.blobCenter.y - 25,
+            8,
+            this.blobCenter.x,
+            this.blobCenter.y,
+            this.baseR + 40
+          );
+          fluidGrad.addColorStop(0, '#334155');
+          fluidGrad.addColorStop(0.35, '#0f172a');
+          fluidGrad.addColorStop(1, '#020617');
+          ctx.fillStyle = fluidGrad;
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 12. MINI-GAME 10: RADIAL SIMON / RHYTHM PULSE
+      // --------------------------------------------------------------------------
+      class RadialSimonGame {
+        constructor() {
+          this.pads = [
+            { color: '#ef4444', glow: '#fca5a5', freq: 329.63, startA: -Math.PI * 0.75, endA: -Math.PI * 0.25 },
+            { color: '#3b82f6', glow: '#93c5fd', freq: 440.00, startA: -Math.PI * 0.25, endA: Math.PI * 0.25 },
+            { color: '#10b981', glow: '#6ee7b7', freq: 554.37, startA: Math.PI * 0.25, endA: Math.PI * 0.75 },
+            { color: '#f59e0b', glow: '#fcd34d', freq: 659.25, startA: Math.PI * 0.75, endA: Math.PI * 1.25 }
+          ];
+          this.reset();
+        }
+
+        reset() {
+          this.sequence = [];
+          this.playerIdx = 0;
+          this.litPad = -1;
+          this.litTimer = 0;
+          this.playbackTimer = 0;
+          this.playbackIdx = 0;
+          this.state = 'PLAYBACK'; // PLAYBACK | INPUT | FAIL
+          this._appendStep();
+        }
+
+        _appendStep() {
+          this.sequence.push(Math.floor(Math.random() * 4));
+          this.state = 'PLAYBACK';
+          this.playbackIdx = 0;
+          this.playbackTimer = 0.45;
+          this.playerIdx = 0;
+        }
+
+        _triggerPad(idx, duration = 0.28) {
+          this.litPad = idx;
+          this.litTimer = duration;
+          sfx.playTone(this.pads[idx].freq, duration, 'triangle', 0.22);
+        }
+
+        onPointerDown(pos) {
+          if (this.state === 'FAIL') {
+            this.reset();
+            return;
+          }
+          if (this.state !== 'INPUT') return;
+
+          const dist = Math.hypot(pos.x, pos.y);
+          if (dist < 48 || dist > 188) return;
+
+          const angle = Math.atan2(pos.y, pos.x);
+          let tapped = -1;
+          if (angle >= -Math.PI * 0.75 && angle < -Math.PI * 0.25) tapped = 0;
+          else if (angle >= -Math.PI * 0.25 && angle < Math.PI * 0.25) tapped = 1;
+          else if (angle >= Math.PI * 0.25 && angle < Math.PI * 0.75) tapped = 2;
+          else tapped = 3;
+
+          this._triggerPad(tapped, 0.22);
+
+          if (tapped === this.sequence[this.playerIdx]) {
+            this.playerIdx++;
+            if (this.playerIdx >= this.sequence.length) {
+              setTimeout(() => this._appendStep(), 420);
+              this.state = 'WAIT';
+            }
+          } else {
+            this.state = 'FAIL';
+            sfx.playCrash();
+          }
+        }
+
+        onPointerMove() {}
+        onPointerUp() {}
+
+        update(dt) {
+          if (this.litTimer > 0) {
+            this.litTimer -= dt;
+            if (this.litTimer <= 0) this.litPad = -1;
+          }
+
+          if (this.state === 'PLAYBACK') {
+            this.playbackTimer -= dt;
+            if (this.playbackTimer <= 0) {
+              if (this.playbackIdx < this.sequence.length) {
+                this._triggerPad(this.sequence[this.playbackIdx], 0.28);
+                this.playbackIdx++;
+                this.playbackTimer = 0.46;
+              } else {
+                this.state = 'INPUT';
+              }
+            }
+          }
+        }
+
+        draw(ctx) {
+          ctx.fillStyle = '#0b0c10';
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          const innerR = 58;
+          const outerR = 176;
+          const gap = 0.055;
+
+          this.pads.forEach((pad, idx) => {
+            const isLit = this.litPad === idx;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(0, 0, outerR, pad.startA + gap, pad.endA - gap);
+            ctx.arc(0, 0, innerR, pad.endA - gap, pad.startA + gap, true);
+            ctx.closePath();
+
+            ctx.fillStyle = isLit ? pad.glow : pad.color;
+            ctx.globalAlpha = isLit ? 1 : 0.34;
+            if (isLit) {
+              ctx.shadowColor = pad.glow;
+              ctx.shadowBlur = 22;
+            }
+            ctx.fill();
+            ctx.restore();
+          });
+
+          // Center Score / Status Hub
+          ctx.fillStyle = '#14171f';
+          ctx.beginPath();
+          ctx.arc(0, 0, 46, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = this.state === 'FAIL' ? '#ef4444' : '#ffffff';
+          ctx.font = '800 22px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const score = Math.max(0, this.sequence.length - 1);
+          ctx.fillText(this.state === 'FAIL' ? 'ERR' : String(score).padStart(2, '0'), 0, -3);
+
+          ctx.fillStyle = '#9ca3af';
+          ctx.font = '700 9px -apple-system, sans-serif';
+          ctx.fillText(this.state === 'FAIL' ? 'TAP RETRY' : this.state === 'INPUT' ? 'YOUR TURN' : 'WATCH', 0, 16);
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 13. MINI-GAME 11: TACTILE SWITCH & TOGGLE STIM BOARD
+      // --------------------------------------------------------------------------
+      class TactileSwitchBoardGame {
+        constructor() {
+          this.reset();
+        }
+
+        reset() {
+          this.toggleOn = false;
+          this.toggleAnim = 0;
+          this.keyPressed = false;
+          this.keyAnim = 0;
+          this.rockerState = 0; // -1, 0, 1
+          this.sliderVal = 0.5;
+          this.lastSliderTick = 5;
+          this.draggingSlider = false;
+        }
+
+        onPointerDown(pos) {
+          // 1. Top-Left Metal Toggle Switch (-62, -45)
+          if (Math.hypot(pos.x - -62, pos.y - -45) < 42) {
+            this.toggleOn = !this.toggleOn;
+            sfx.playSwitchSnap(this.toggleOn);
+            return;
+          }
+
+          // 2. Top-Right Mechanical Keycap (62, -45)
+          if (Math.hypot(pos.x - 62, pos.y - -45) < 44) {
+            this.keyPressed = true;
+            sfx.playHardwareClick();
+            return;
+          }
+
+          // 3. Bottom-Left 3-Way Rocker (-62, 58)
+          if (Math.hypot(pos.x - -62, pos.y - 58) < 42) {
+            this.rockerState = pos.y < 58 ? -1 : 1;
+            sfx.playRatchetTick(true);
+            return;
+          }
+
+          // 4. Bottom-Right Detent Fader Slider (62, 58)
+          if (Math.abs(pos.x - 62) < 35 && Math.abs(pos.y - 58) < 55) {
+            this.draggingSlider = true;
+            this._updateSlider(pos.y);
+          }
+        }
+
+        onPointerMove(pos) {
+          if (this.draggingSlider) {
+            this._updateSlider(pos.y);
+          }
+        }
+
+        onPointerUp() {
+          if (this.keyPressed) {
+            this.keyPressed = false;
+            sfx.playSwitchSnap(false);
+          }
+          this.draggingSlider = false;
+        }
+
+        _updateSlider(y) {
+          const norm = Math.max(0, Math.min(1, (98 - y) / 80));
+          this.sliderVal = norm;
+          const tick = Math.round(norm * 10);
+          if (tick !== this.lastSliderTick) {
+            this.lastSliderTick = tick;
+            sfx.playRatchetTick(false);
+          }
+        }
+
+        update(dt) {
+          this.toggleAnim += ((this.toggleOn ? 1 : 0) - this.toggleAnim) * Math.min(1, dt * 24);
+          this.keyAnim += ((this.keyPressed ? 1 : 0) - this.keyAnim) * Math.min(1, dt * 32);
+        }
+
+        draw(ctx) {
+          ctx.fillStyle = '#12141a';
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crosshair panel dividers
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, -165);
+          ctx.lineTo(0, 165);
+          ctx.moveTo(-165, 0);
+          ctx.lineTo(165, 0);
+          ctx.stroke();
+
+          // 1. Toggle Switch (-62, -45)
+          ctx.save();
+          ctx.translate(-62, -45);
+          ctx.fillStyle = '#1f242e';
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = this.toggleOn ? '#10b981' : '#4b5563';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          const batY = 16 - this.toggleAnim * 32;
+          ctx.strokeStyle = '#e5e7eb';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, batY);
+          ctx.stroke();
+          ctx.restore();
+
+          // 2. Mechanical Keycap (62, -45)
+          ctx.save();
+          ctx.translate(62, -45);
+          ctx.fillStyle = '#090a0d';
+          ctx.beginPath();
+          ctx.roundRect(-30, -30, 60, 60, 12);
+          ctx.fill();
+
+          const pressOffset = this.keyAnim * 5;
+          ctx.fillStyle = this.keyPressed ? '#ea580c' : '#ff5722';
+          ctx.beginPath();
+          ctx.roundRect(-25, -25 + pressOffset, 50, 50, 9);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+
+          // 3. Rocker Switch (-62, 58)
+          ctx.save();
+          ctx.translate(-62, 58);
+          ctx.fillStyle = '#1f242e';
+          ctx.beginPath();
+          ctx.roundRect(-22, -32, 44, 64, 10);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          const tiltY = this.rockerState * 12;
+          ctx.fillStyle = '#d1d5db';
+          ctx.beginPath();
+          ctx.roundRect(-16, -12 + tiltY, 32, 24, 6);
+          ctx.fill();
+          ctx.restore();
+
+          // 4. Detent Fader Slider (62, 58)
+          ctx.save();
+          ctx.translate(62, 58);
+          ctx.strokeStyle = '#374151';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -38);
+          ctx.lineTo(0, 38);
+          ctx.stroke();
+
+          const knobY = 38 - this.sliderVal * 76;
+          ctx.fillStyle = '#f9fafb';
+          ctx.beginPath();
+          ctx.roundRect(-18, knobY - 9, 36, 18, 5);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 14. MINI-GAME 12: ORBITAL BRICK BREAKER (CIRCULAR PONG)
+      // --------------------------------------------------------------------------
+      class OrbitalPongGame {
+        constructor() {
+          this.paddleR = 166;
+          this.paddleSpan = 0.68;
+          this.reset();
+        }
+
+        reset() {
+          this.paddleAngle = Math.PI / 2;
+          this.ball = { x: 0, y: 95, vx: 135, vy: -165, r: 6.5 };
+          this.combo = 0;
+          this.bricks = [];
+
+          // 2 concentric rings of glowing core blocks
+          const rings = [
+            { r: 34, count: 6, color: '#ff5722' },
+            { r: 58, count: 10, color: '#38bdf8' }
+          ];
+          rings.forEach(ring => {
+            for (let i = 0; i < ring.count; i++) {
+              const a = (i / ring.count) * Math.PI * 2;
+              this.bricks.push({
+                x: Math.cos(a) * ring.r,
+                y: Math.sin(a) * ring.r,
+                r: 10.5,
+                color: ring.color,
+                alive: true
+              });
+            }
+          });
+        }
+
+        onPointerDown(pos) {
+          this.paddleAngle = Math.atan2(pos.y, pos.x);
+        }
+
+        onPointerMove(pos) {
+          this.paddleAngle = Math.atan2(pos.y, pos.x);
+        }
+
+        onPointerUp() {}
+
+        update(dt) {
+          const subSteps = 4;
+          const subDt = dt / subSteps;
+
+          for (let step = 0; step < subSteps; step++) {
+            this.ball.x += this.ball.vx * subDt;
+            this.ball.y += this.ball.vy * subDt;
+
+            const dist = Math.hypot(this.ball.x, this.ball.y);
+            const bAngle = Math.atan2(this.ball.y, this.ball.x);
+
+            // Check Curved Perimeter Paddle Bounce
+            if (Math.abs(dist - this.paddleR) < this.ball.r + 5) {
+              let diff = bAngle - this.paddleAngle;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+
+              if (Math.abs(diff) <= this.paddleSpan * 0.5) {
+                const nx = -this.ball.x / (dist || 1);
+                const ny = -this.ball.y / (dist || 1);
+                const vn = this.ball.vx * nx + this.ball.vy * ny;
+                if (vn < 0) {
+                  // Deflect based on where ball hits paddle
+                  const speed = Math.min(340, Math.hypot(this.ball.vx, this.ball.vy) * 1.03);
+                  const reflectAngle = Math.atan2(ny, nx) + diff * 0.65;
+                  this.ball.vx = Math.cos(reflectAngle) * speed;
+                  this.ball.vy = Math.sin(reflectAngle) * speed;
+                  this.ball.x = -nx * (this.paddleR - this.ball.r - 6);
+                  this.ball.y = -ny * (this.paddleR - this.ball.r - 6);
+                  this.combo = 0;
+                  sfx.playBallClack(0.8);
+                }
+              }
+            }
+
+            // Out of bounds reset
+            if (dist > LOGICAL_R + 12) {
+              sfx.playCrash();
+              this.reset();
+              return;
+            }
+
+            // Brick collisions
+            for (const br of this.bricks) {
+              if (!br.alive) continue;
+              const dx = this.ball.x - br.x;
+              const dy = this.ball.y - br.y;
+              const d = Math.hypot(dx, dy);
+              if (d < this.ball.r + br.r) {
+                br.alive = false;
+                const nx = dx / (d || 1);
+                const ny = dy / (d || 1);
+                const vn = this.ball.vx * nx + this.ball.vy * ny;
+                if (vn < 0) {
+                  this.ball.vx -= 2 * vn * nx;
+                  this.ball.vy -= 2 * vn * ny;
+                }
+                this.combo++;
+                sfx.playTone(440 + this.combo * 55, 0.14, 'sine', 0.22);
+
+                if (this.bricks.every(b => !b.alive)) {
+                  setTimeout(() => {
+                    sfx.playMazeChime();
+                    this.reset();
+                  }, 400);
+                }
+                break;
+              }
+            }
+          }
+        }
+
+        draw(ctx) {
+          ctx.fillStyle = '#0b0d12';
+          ctx.beginPath();
+          ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle paddle track guide
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.paddleR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Core bricks
+          for (const br of this.bricks) {
+            if (!br.alive) continue;
+            ctx.fillStyle = br.color;
+            ctx.beginPath();
+            ctx.arc(br.x, br.y, br.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Curved Paddle Arc
+          ctx.save();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(
+            0,
+            0,
+            this.paddleR,
+            this.paddleAngle - this.paddleSpan * 0.5,
+            this.paddleAngle + this.paddleSpan * 0.5
+          );
+          ctx.stroke();
+          ctx.restore();
+
+          // Energy Orb
+          ctx.save();
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(this.ball.x, this.ball.y, this.ball.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 15. GAME MANAGER, UI BINDINGS & MAIN RENDER LOOP
+      // --------------------------------------------------------------------------
+      const games = [
+        new CircularPoolGame(),
+        new OrbitDinoGame(),
+        new TactileZipperGame(),
+        new GlassShatterGame(),
+        new ConcentricMazeGame(),
+        new RotarySafeGame(),
+        new BubbleWrapGame(),
+        new NewtonsCradleGame(),
+        new FerrofluidGame(),
+        new RadialSimonGame(),
+        new TactileSwitchBoardGame(),
+        new OrbitalPongGame()
+      ];
+
+      let activeIndex = 0;
+
+      const gameMeta = [
+        {
+          hint: 'Drag back from the orange cue ball to aim and release to break.',
+          actions: [
+            { label: '↻ Re-Rack Table', primary: false, onClick: () => { sfx.playHardwareClick(); games[0].reset(); } }
+          ]
+        },
+        {
+          hint: 'Tap anywhere on the screen to leap radially over incoming cacti.',
+          actions: [
+            { label: '↻ Reset Run', primary: false, onClick: () => { sfx.playHardwareClick(); games[1].reset(); } }
+          ]
+        },
+        {
+          hint: 'Slide the metallic zipper tab up and down to feel every interlocking tooth.',
+          actions: [
+            { label: '↕ Toggle Zip', primary: false, onClick: () => {
+              sfx.playHardwareClick();
+              const z = games[2];
+              z.sliderY = z.sliderY < 0 ? 130 : -130;
+              sfx.playZipperTooth(z.sliderY < 0, 0.8);
+            }}
+          ]
+        },
+        {
+          hint: 'Tap repeatedly to fracture and shatter the dark glass into deep space.',
+          actions: [
+            { label: '✨ Restore Glass', primary: true, onClick: () => { sfx.playHardwareClick(); games[3].reset(); } }
+          ]
+        },
+        {
+          hint: 'Tilt your phone or drag anywhere on the dial to guide the ball to center.',
+          actions: [
+            { label: '🧭 Enable Tilt', primary: true, id: 'btnTilt', onClick: () => requestGyroPermission() },
+            { label: '↻ New Maze', primary: false, onClick: () => { sfx.playHardwareClick(); games[4].reset(); } }
+          ]
+        },
+        {
+          hint: 'Spin the knurled safe dial and pause on each highlighted target number.',
+          actions: [
+            { label: '↻ New Combo', primary: false, onClick: () => { sfx.playHardwareClick(); games[5].reset(); } }
+          ]
+        },
+        {
+          hint: 'Tap or swipe your thumb across the silicone bubbles to pop them all.',
+          actions: [
+            { label: '🫧 Refill Sheet', primary: true, onClick: () => { sfx.playBubblePop(0.5); games[6].reset(); } }
+          ]
+        },
+        {
+          hint: 'Pull any chrome sphere back and release to transfer momentum.',
+          actions: [
+            { label: '↻ Swing Reset', primary: false, onClick: () => { sfx.playHardwareClick(); games[7].reset(); } }
+          ]
+        },
+        {
+          hint: 'Touch and drag across the chamber to pull magnetic ferrofluid spikes.',
+          actions: [
+            { label: '↻ Center Pool', primary: false, onClick: () => { sfx.playHardwareClick(); games[8].reset(); } }
+          ]
+        },
+        {
+          hint: 'Watch the glowing color sequence, then tap the radial pads in order.',
+          actions: [
+            { label: '↻ Restart Pulse', primary: false, onClick: () => { sfx.playHardwareClick(); games[9].reset(); } }
+          ]
+        },
+        {
+          hint: 'Flip the metal toggle, press the keycap, rock the switch, or slide the fader.',
+          actions: []
+        },
+        {
+          hint: 'Drag your finger around the rim to steer the curved paddle and shatter the core.',
+          actions: [
+            { label: '↻ Reset Core', primary: false, onClick: () => { sfx.playHardwareClick(); games[11].reset(); } }
+          ]
+        }
+      ];
+
+      function switchGame(idx) {
+        activeIndex = (idx + games.length) % games.length;
+        sfx.playHardwareClick();
+
+        // Update pill buttons and smoothly scroll active pill into view
+        document.querySelectorAll('.pill-btn').forEach((btn, i) => {
+          const isSelected = i === activeIndex;
+          btn.classList.toggle('active', isSelected);
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+
+        // Disable overlay glass reflection during Glass Shatter mode so shards are crisp
+        glassSheen.style.opacity = activeIndex === 3 ? '0' : '1';
+
+        // Update contextual hint & action buttons
+        const meta = gameMeta[activeIndex];
+        hintText.textContent = meta.hint;
+        contextActions.innerHTML = '';
+
+        meta.actions.forEach(act => {
+          const btn = document.createElement('button');
+          btn.className = `action-pill ${act.primary ? 'primary' : ''}`;
+          if (act.id) btn.id = act.id;
+          btn.textContent = act.label;
+          btn.addEventListener('click', act.onClick);
+          contextActions.appendChild(btn);
+        });
+      }
+
+      // iOS 13+ & Android DeviceOrientation permission + calibration
+      function requestGyroPermission() {
+        sfx.playHardwareClick();
+        const maze = games[4];
+        const btnTilt = document.getElementById('btnTilt');
+
+        const bindOrientation = () => {
+          window.addEventListener('deviceorientation', (e) => {
+            maze.handleDeviceOrientation(e.beta, e.gamma);
+          });
+          setTimeout(() => maze.calibrateGyro(), 150);
+          if (btnTilt) {
+            btnTilt.textContent = '🎯 Calibrate Tilt';
+            btnTilt.onclick = () => maze.calibrateGyro();
+          }
+        };
+
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission()
+            .then(state => {
+              if (state === 'granted') bindOrientation();
+            })
+            .catch(() => {});
+        } else {
+          bindOrientation();
+        }
+      }
+
+      // Automatically listen on Android/Desktop browsers where no prompt is needed
+      if (typeof window !== 'undefined' && 'ondeviceorientation' in window) {
+        window.addEventListener('deviceorientation', (e) => {
+          games[4].handleDeviceOrientation(e.beta, e.gamma);
+        });
+      }
+
+      // Pill bar navigation clicks
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.game, 10);
+          switchGame(idx);
+        });
+      });
+
+      // Physical Side Hardware Button on Bezel cycles to next mini-game
+      const hardwareBtn = document.getElementById('hardwareBtn');
+      hardwareBtn.addEventListener('click', () => {
+        hardwareBtn.classList.add('pressed');
+        setTimeout(() => hardwareBtn.classList.remove('pressed'), 130);
+        switchGame(activeIndex + 1);
+      });
+
+      // Audio Toggle Button
+      const btnAudio = document.getElementById('btnAudio');
+      const audioIcon = document.getElementById('audioIcon');
+      const audioLabel = document.getElementById('audioLabel');
+      btnAudio.addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        if (sfx.enabled) {
+          sfx.unlock();
+          sfx.playHardwareClick();
+          btnAudio.classList.add('active');
+          audioIcon.textContent = '🔊';
+          audioLabel.textContent = 'SFX On';
+        } else {
+          btnAudio.classList.remove('active');
+          audioIcon.textContent = '🔇';
+          audioLabel.textContent = 'Muted';
+        }
+      });
+
+      // Unified Pointer Events on Circular Canvas (works across touch & mouse)
+      let activePointerId = null;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sfx.unlock();
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getLogicalPos(e.clientX, e.clientY);
+        games[activeIndex].onPointerDown(pos);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (activePointerId !== e.pointerId) return;
+        e.preventDefault();
+        const pos = getLogicalPos(e.clientX, e.clientY);
+        games[activeIndex].onPointerMove(pos);
+      });
+
+      const endPointer = (e) => {
+        if (activePointerId !== e.pointerId) return;
+        activePointerId = null;
+        games[activeIndex].onPointerUp();
+      };
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Initialize UI for game 0 without initial click sound
+      switchGame(0);
+
+      // Main 60fps Animation Loop
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const currentGame = games[activeIndex];
+        currentGame.update(dt);
+
+        // Render with normalized logical coordinate transform [-200..200]
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const scale = (canvasSize * dpr) / (LOGICAL_R * 2);
+        ctx.translate((canvasSize * dpr) / 2, (canvasSize * dpr) / 2);
+        ctx.scale(scale, scale);
+
+        // Circular clip mask
+        ctx.beginPath();
+        ctx.arc(0, 0, LOGICAL_R, 0, Math.PI * 2);
+        ctx.clip();
+
+        currentGame.draw(ctx);
+        ctx.restore();
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = () => {
+        resizeCanvas();
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
